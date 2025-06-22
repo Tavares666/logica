@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Adicionar Filme - Cinema{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus me-2"></i>Adicionar Novo Filme
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.titulo.id_for_label }}" class="form-label">
+                                    <i class="fas fa-film me-2"></i>Título
+                                </label>
+                                {{ form.titulo }}
+                                {% if form.titulo.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.titulo.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.genero.id_for_label }}" class="form-label">
+                                    <i class="fas fa-tag me-2"></i>Gênero
+                                </label>
+                                {{ form.genero }}
+                                {% if form.genero.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.genero.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.duracao.id_for_label }}" class="form-label">
+                                    <i class="fas fa-clock me-2"></i>Duração (minutos)
+                                </label>
+                                {{ form.duracao }}
+                                {% if form.duracao.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.duracao.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.data_lancamento.id_for_label }}" class="form-label">
+                                    <i class="fas fa-calendar me-2"></i>Data de Lançamento
+                                </label>
+                                {{ form.data_lancamento }}
+                                {% if form.data_lancamento.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.data_lancamento.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.descricao.id_for_label }}" class="form-label">
+                                <i class="fas fa-align-left me-2"></i>Descrição
+                            </label>
+                            {{ form.descricao }}
+                            {% if form.descricao.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.descricao.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.cartaz.id_for_label }}" class="form-label">
+                                    <i class="fas fa-image me-2"></i>Cartaz
+                                </label>
+                                {{ form.cartaz }}
+                                {% if form.cartaz.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.cartaz.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.trailer_url.id_for_label }}" class="form-label">
+                                    <i class="fas fa-play-circle me-2"></i>URL do Trailer
+                                </label>
+                                {{ form.trailer_url }}
+                                {% if form.trailer_url.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.trailer_url.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.ativo }}
+                                <label class="form-check-label" for="{{ form.ativo.id_for_label }}">
+                                    <i class="fas fa-check-circle me-2"></i>Filme Ativo
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Salvar Filme
+                            </button>
+                            <a href="{% url 'admin_filmes' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

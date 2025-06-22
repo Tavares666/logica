@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Gerenciar Filmes - Cinema{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>
+                <i class="fas fa-film me-2"></i>Gerenciar Filmes
+            </h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'adicionar_filme' %}" class="btn btn-success">
+                <i class="fas fa-plus me-2"></i>Adicionar Filme
+            </a>
+        </div>
+    </div>
+
+    {% if filmes %}
+        <div class="row">
+            {% for filme in filmes %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card shadow h-100">
+                        {% if filme.cartaz %}
+                            <img src="{{ filme.cartaz.url }}" class="card-img-top" alt="{{ filme.titulo }}" style="height: 300px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 300px;">
+                                <i class="fas fa-film fa-3x text-white"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ filme.titulo }}</h5>
+                            <p class="card-text text-muted">
+                                <i class="fas fa-clock me-1"></i>{{ filme.duracao }} min
+                                <br>
+                                <i class="fas fa-tag me-1"></i>{{ filme.genero }}
+                                <br>
+                                <i class="fas fa-calendar me-1"></i>{{ filme.data_lancamento|date:"d/m/Y" }}
+                            </p>
+                            <p class="card-text">{{ filme.descricao|truncatewords:15 }}</p>
+                            
+                            <div class="mb-2">
+                                <span class="badge {% if filme.ativo %}bg-success{% else %}bg-danger{% endif %}">
+                                    {% if filme.ativo %}Ativo{% else %}Inativo{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'editar_filme' filme.id %}" class="btn btn-primary btn-sm flex-fill">
+                                    <i class="fas fa-edit me-1"></i>Editar
+                                </a>
+                                <a href="{% url 'excluir_filme' filme.id %}" class="btn btn-danger btn-sm flex-fill">
+                                    <i class="fas fa-trash me-1"></i>Excluir
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-film fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">Nenhum filme cadastrado</h4>
+            <p class="text-muted">Comece adicionando o primeiro filme ao catálogo.</p>
+            <a href="{% url 'adicionar_filme' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Adicionar Filme
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %} 

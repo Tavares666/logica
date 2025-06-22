@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}Pagamento - Pedido #{{ pedido.id }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>Finalizar Pagamento
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Resumo do Pedido -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            {% if pedido.sessao.filme.cartaz %}
+                                <img src="{{ pedido.sessao.filme.cartaz.url }}" class="img-fluid rounded" alt="{{ pedido.sessao.filme.titulo }}">
+                            {% else %}
+                                <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <i class="fas fa-film fa-2x text-white"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <h5>{{ pedido.sessao.filme.titulo }}</h5>
+                            <p class="text-muted">
+                                <i class="fas fa-film me-1"></i>{{ pedido.sessao.sala.nome }}
+                                <br>
+                                <i class="fas fa-clock me-1"></i>{{ pedido.sessao.data_hora|date:"d/m/Y H:i" }}
+                                <br>
+                                <i class="fas fa-chair me-1"></i>Poltronas:
+                                    <strong>
+                                        {% for poltrona in pedido.poltronas.all %}
+                                            {{ poltrona.fileira }}{{ poltrona.numero }}{% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </strong>
+                                {% if pedido.tamanho_pipoca %}
+                                    <br>
+                                    <i class="fas fa-popcorn me-1"></i>{{ pedido.tamanho_pipoca.nome }}
+                                {% endif %}
+                            </p>
+                            <div class="border-top pt-3">
+                                <div class="d-flex justify-content-between">
+                                    <strong>Ingresso:</strong>
+                                    <span>R$ {{ pedido.sessao.preco }}</span>
+                                </div>
+                                {% if pedido.tamanho_pipoca %}
+                                    <div class="d-flex justify-content-between">
+                                        <strong>Pipoca:</strong>
+                                        <span>R$ {{ pedido.tamanho_pipoca.preco }}</span>
+                                    </div>
+                                {% endif %}
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <strong class="h5">Total:</strong>
+                                    <strong class="h5 text-success">R$ {{ pedido.valor_total }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Métodos de Pagamento -->
+                    <form method="post" id="paymentForm">
+                        {% csrf_token %}
+                        <h5 class="mb-3">
+                            <i class="fas fa-credit-card me-2"></i>Escolha o Método de Pagamento
+                        </h5>
+                        
+                        <div class="payment-method" onclick="selectPayment('cartao_credito')">
+                            <input type="radio" name="metodo_pagamento" value="cartao_credito" id="cartao_credito" required>
+                            <label for="cartao_credito" class="mb-0">
+                                <i class="fas fa-credit-card me-2"></i>Cartão de Crédito
+                            </label>
+                        </div>
+
+                        <div class="payment-method" onclick="selectPayment('cartao_debito')">
+                            <input type="radio" name="metodo_pagamento" value="cartao_debito" id="cartao_debito" required>
+                            <label for="cartao_debito" class="mb-0">
+                                <i class="fas fa-credit-card me-2"></i>Cartão de Débito
+                            </label>
+                        </div>
+
+                        <div class="payment-method" onclick="selectPayment('pix')">
+                            <input type="radio" name="metodo_pagamento" value="pix" id="pix" required>
+                            <label for="pix" class="mb-0">
+                                <i class="fas fa-qrcode me-2"></i>PIX
+                            </label>
+                        </div>
+
+                        <div class="payment-method" onclick="selectPayment('dinheiro')">
+                            <input type="radio" name="metodo_pagamento" value="dinheiro" id="dinheiro" required>
+                            <label for="dinheiro" class="mb-0">
+                                <i class="fas fa-money-bill-wave me-2"></i>Dinheiro
+                            </label>
+                        </div>
+
+                        <!-- Campos do Cartão (aparecem quando cartão é selecionado) -->
+                        <div id="cardFields" style="display: none;" class="mt-4">
+                            <h6><i class="fas fa-credit-card me-2"></i>Dados do Cartão</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <input type="text" class="form-control card-input" placeholder="Número do Cartão" maxlength="16">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <input type="text" class="form-control card-input" placeholder="MM/AA" maxlength="5">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <input type="text" class="form-control card-input" placeholder="CVV" maxlength="4">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <input type="text" class="form-control card-input" placeholder="Nome no Cartão">
+                            </div>
+                        </div>
+
+                        <!-- QR Code PIX (aparece quando PIX é selecionado) -->
+                        <div id="pixFields" style="display: none;" class="mt-4 text-center">
+                            <h6><i class="fas fa-qrcode me-2"></i>Pague com PIX</h6>
+                            <div class="bg-light p-4 rounded">
+                                <i class="fas fa-qrcode fa-4x text-muted mb-3"></i>
+                                <p class="text-muted">Escaneie o QR Code com seu app de pagamento</p>
+                                <p class="text-muted">Chave PIX: cinema@fastech.com</p>
+                            </div>
+                        </div>
+
+                        <!-- Pagamento em Dinheiro -->
+                        <div id="moneyFields" style="display: none;" class="mt-4">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                O pagamento será realizado no local do cinema.
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check me-2"></i>Confirmar Pagamento
+                            </button>
+                            <a href="{% url 'selecionar_poltrona' pedido.sessao.id %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left me-2"></i>Voltar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectPayment(method) {
+    // Remove seleção anterior
+    document.querySelectorAll('.payment-method').forEach(el => {
+        el.classList.remove('selected');
+    });
+    
+    // Seleciona o método clicado
+    const radio = document.getElementById(method);
+    radio.checked = true;
+    radio.closest('.payment-method').classList.add('selected');
+    
+    // Esconde todos os campos específicos
+    document.getElementById('cardFields').style.display = 'none';
+    document.getElementById('pixFields').style.display = 'none';
+    document.getElementById('moneyFields').style.display = 'none';
+    
+    // Mostra campos específicos baseado no método
+    if (method === 'cartao_credito' || method === 'cartao_debito') {
+        document.getElementById('cardFields').style.display = 'block';
+    } else if (method === 'pix') {
+        document.getElementById('pixFields').style.display = 'block';
+    } else if (method === 'dinheiro') {
+        document.getElementById('moneyFields').style.display = 'block';
+    }
+}
+
+// Formatação automática dos campos do cartão
+document.addEventListener('DOMContentLoaded', function() {
+    const cardNumber = document.querySelector('input[placeholder="Número do Cartão"]');
+    const expiry = document.querySelector('input[placeholder="MM/AA"]');
+    const cvv = document.querySelector('input[placeholder="CVV"]');
+    
+    if (cardNumber) {
+        cardNumber.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            e.target.value = value;
+        });
+    }
+    
+    if (expiry) {
+        expiry.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+    }
+    
+    if (cvv) {
+        cvv.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            e.target.value = value;
+        });
+    }
+});
+</script>
+{% endblock %} 
