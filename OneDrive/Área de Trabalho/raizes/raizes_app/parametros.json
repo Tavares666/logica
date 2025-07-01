@@ -1,0 +1,11 @@
+{
+  "intervalos": [
+    "-5",
+    "5"
+  ],
+  "funcao": "cos(x)+1",
+  "raizes": [
+    "Nenhuma raiz encontrada no intervalo especificado"
+  ],
+  "precisao": "0.01"
+}

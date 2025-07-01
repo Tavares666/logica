@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Raízes - Teorema do Valor Intermediário</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/t.css' %}">
+    <script src="{% static 'scripts/base.js' %}"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">
+                    <i class="fas fa-function"></i>
+                    Calculadora de Raízes
+                </h1>
+                <p class="app-subtitle">Encontre as raízes de qualquer função matemática usando o Teorema do Valor Intermediário</p>
+            </div>
+        </header>
+
+        <!-- Conteúdo Principal -->
+        <main class="main-content">
+            <!-- Seção de Entrada -->
+            <section class="input-section">
+                <div class="input-card">
+                    <form action="{% url 'raizes_app:princ' %}" method="POST"  id="raiz-form">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <label class="input-label">
+                                <i class="fas fa-square-root-alt"></i>
+                                Função Matemática
+                            </label>
+                            <div class="function-input-container">
+                                <input type="text" 
+                                       name="funcao" 
+                                       class="function-input" 
+                                       placeholder="Ex: x**2 - 4, sin(x), e**x - 2"
+                                       value="{{ funcao|default:'' }}"
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- Intervalo -->
+                        <div class="input-group">
+                            <label class="input-label">
+                                <i class="fas fa-arrows-alt-h"></i>
+                                Intervalo de Busca
+                            </label>
+                            <div class="input-row">
+                                <input type="number" 
+                                       name="estimativa1" 
+                                       class="number-input" 
+                                       placeholder="Início (ex: -10)"
+                                       value="{{ ini|default:'' }}"
+                                       step="any"
+                                       required>
+                                <input type="number" 
+                                       name="estimativa2" 
+                                       class="number-input" 
+                                       placeholder="Fim (ex: 10)"
+                                       value="{{ fim|default:'' }}"
+                                       step="any"
+                                       required>
+                            </div>
+                        </div>
+
+                        <!-- Precisão -->
+                        <div class="input-group">
+                            <label class="input-label">
+                                <i class="fas fa-bullseye"></i>
+                                Precisão
+                            </label>
+                            <div class="precision-selector">
+                                <div class="precision-option">
+                                    <input type="radio" name="erro" value="0.1" id="precision-low" {% if erro == '0.1' %}checked{% endif %}>
+                                    <label for="precision-low" class="precision-label">Baixa (0.1)</label>
+                                </div>
+                                <div class="precision-option">
+                                    <input type="radio" name="erro" value="0.01" id="precision-medium" {% if erro == '0.01' or not erro %}checked{% endif %}>
+                                    <label for="precision-medium" class="precision-label">Média (0.01)</label>
+                                </div>
+                                <div class="precision-option">
+                                    <input type="radio" name="erro" value="0.001" id="precision-high" {% if erro == '0.001' %}checked{% endif %}>
+                                    <label for="precision-high" class="precision-label">Alta (0.001)</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botão de Cálculo -->
+                        <button type="submit" class="calculate-btn" id="calculate-btn">
+                            <i class="fas fa-calculator"></i>
+                            Calcular Raízes
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Seção de Resultados -->
+            <section class="results-section">
+                <div class="results-card">
+                    <h2 class="results-title">
+                        <i class="fas fa-list-ul"></i>
+                        Resultados
+                    </h2>
+                    
+                    <div class="results-content">
+                        {% if error %}
+                            <div class="result-item empty">
+                                <div class="result-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="result-text">
+                                    <div class="result-message">{{ error }}</div>
+                                </div>
+                            </div>
+                        {% elif raizes %}
+                            {% for raiz in raizes %}
+                                <div class="result-item">
+                                    <div class="result-icon">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <div class="result-text">
+                                        <div class="result-label">Raiz encontrada:</div>
+                                        <div class="result-value">{{ raiz }}</div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="result-item empty">
+                                <div class="result-icon">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <div class="result-text">
+                                    <div class="result-message">Digite uma função e clique em "Calcular Raízes" para ver os resultados</div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Seção de Visualização (se houver gráfico) -->
+        {% if grafico %}
+        <section class="visualization-section">
+            <div class="visualization-card">
+                <h2 class="visualization-title">
+                    <i class="fas fa-chart-line"></i>
+                    Visualização da Função
+                </h2>
+                <div class="video-container">
+                    <video id="animation-video" controls>
+                        <source src="/{{ grafico }}" type="video/mp4">
+                        Seu navegador não suporta vídeos.
+                    </video>
+                    <p class="video-info">Visualização animada da função e suas raízes</p>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+
+    <!-- Notificações -->
+    <div id="notification-container"></div>
+
+    <script>
+        // Notificações
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const icon = type === 'error' ? 'fas fa-exclamation-triangle' : 'fas fa-info-circle';
+            
+            notification.innerHTML = `
+                <i class="${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Mostrar notificação
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            // Remover notificação após 5 segundos
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    container.removeChild(notification);
+                }, 300);
+            }, 5000);
+        }
+
+        // Mostrar notificações de erro se houver
+        {% if error %}
+            showNotification('{{ error }}', 'error');
+        {% endif %}
+
+        // Mostrar notificação de sucesso se houver raízes
+        {% if success %}
+            showNotification('Raízes calculadas com sucesso!', 'info');
+        {% endif %}
+
+        // Loading state para o botão
+        
+            document.getElementById('raiz-form').addEventListener('submit', function () {
+                const btn = document.getElementById('calculate-btn');
+                btn.classList.add('loading');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculando...';
+                btn.disabled = true;
+            });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,5 @@
+# This file is used internally by FFMPEG.
+file 'file:C:/Users/luana/OneDrive/Área de Trabalho/raizes/media/videos/manin/1080p60/partial_movie_files/VisualizarRaizesManim/3529212410_2644255320_223132457.mp4'
+file 'file:C:/Users/luana/OneDrive/Área de Trabalho/raizes/media/videos/manin/1080p60/partial_movie_files/VisualizarRaizesManim/3040924799_878096969_878585192.mp4'
+file 'file:C:/Users/luana/OneDrive/Área de Trabalho/raizes/media/videos/manin/1080p60/partial_movie_files/VisualizarRaizesManim/3040924799_3213015951_1292406367.mp4'
+file 'file:C:/Users/luana/OneDrive/Área de Trabalho/raizes/media/videos/manin/1080p60/partial_movie_files/VisualizarRaizesManim/3040924799_2872842549_599411794.mp4'
