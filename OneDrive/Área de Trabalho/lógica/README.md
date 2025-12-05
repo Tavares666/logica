@@ -1,0 +1,5 @@
+Este projeto implementa o método de tableau analítico para verificar a validade de fórmulas lógicas proposicionais. A classe `TableauAnalitico` usa regras de decomposição para construir um tableau que testa se uma fórmula é válida negando-a e procurando contradições.
+
+O algoritmo funciona em três etapas: primeiro parseia a fórmula em uma estrutura de árvore, depois aplica regras alpha (decomposição em uma ramificação) e beta (decomposição em duas ramificações) iterativamente, e finalmente verifica se todas as ramificações estão fechadas (contêm contradições). Uma fórmula é válida se todas as ramificações forem fechadas.
+
+Suporta operadores ¬/~ (negação), ∧/& (conjunção), ∨/| (disjunção), →/-> (implicação) e ↔/<-> (bicondicional), com parser que lida com parênteses aninhados. A função main testa exemplos como A→A (válida) e A∧¬A (inválida).
